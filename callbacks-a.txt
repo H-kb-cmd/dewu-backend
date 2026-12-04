@@ -1,0 +1,31 @@
+# 练习2-A：10 个回调打 8080（实例 A）
+# 每个请求之间用 next 分隔
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110601"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110602"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110603"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110604"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110605"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110606"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110607"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110608"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110609"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110610"
+url = "http://localhost:8080/controller/pay/alipaycallback"

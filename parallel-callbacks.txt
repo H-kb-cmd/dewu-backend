@@ -1,0 +1,62 @@
+# curl 并发配置：20 个请求同时打同一个支付回调接口
+# 关键：每个请求之间必须用 next 分隔（等价于命令行的 --next）
+#       不加 next 的话，所有 data 会挤进同一个请求，后面 19 个 URL 全是空参数
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110601"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110602"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110603"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110604"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110605"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110606"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110607"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110608"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110609"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110610"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110611"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110612"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110613"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110614"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110615"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110616"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110617"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110618"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110619"
+url = "http://localhost:8080/controller/pay/alipaycallback"
+next
+data = "trade_status=TRADE_SUCCESS&out_trade_no=ORD2026110620"
+url = "http://localhost:8080/controller/pay/alipaycallback"

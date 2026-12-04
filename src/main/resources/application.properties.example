@@ -1,0 +1,32 @@
+
+spring.datasource.url=jdbc:mysql://localhost:3306/dewudb?serverTimezone=GMT%2B8&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+spring.datasource.username=root
+spring.datasource.password=your_password
+server.port=8080
+mybatis.mapper-locations=classpath:com/youkeda/dewu/dao/*.xml
+
+
+
+spring.datasource.druid.stat-view-servlet.enabled=true
+spring.datasource.druid.stat-view-servlet.url-pattern=/druid/*
+spring.datasource.druid.stat-view-servlet.login-username=druid
+spring.datasource.druid.stat-view-servlet.login-password=druid
+spring.datasource.druid.stat-view-servlet.allow=
+spring.datasource.druid.stat-view-servlet.deny=
+
+
+
+spring.jackson.deserialization.fail-on-unknown-properties=false
+spring.jackson.default-property-inclusion=non_null
+
+# ---------------------------------------------------------------------------
+# 日志：同时输出到控制台和文件，排查异常时不用翻窗口
+# ---------------------------------------------------------------------------
+logging.file.name=logs/dw.log
+# 打印 Mapper 执行的 SQL 和参数，方便看每次到底改了什么
+logging.level.com.youkeda.dewu.dao=DEBUG
+
+# --- alipay sandbox ---
+alipay.app.id=your_value
+alipay.app.privatekey=your_value
+alipay.publickey=your_value
