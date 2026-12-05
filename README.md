@@ -114,7 +114,46 @@ Java 层先 `select` 一次，但它的作用**不是**做安全判断，而是�
 
 一个成功、一个返回「状态已变更」。这证明：Java 里的 if 判断不能作为并发防线，因为它和 update 之间存在时间窗口；只有把条件写进 SQL 的 where，判断和修改才不可分割。
 
-### 四、统一异常处理
+### 四、超时关单：定时任务 + 条件更新
+
+需求：订单创建 30 分钟未支付，自动关闭。
+
+实现是一分钟一次的定时扫描：
+
+```java
+@Scheduled(cron = "0 0/1 * * * ?")
+public void closeTimeoutOrders() {
+    List<OrderDO> orders = orderDAO.selectTimeoutOrders();
+    for (OrderDO order : orders) {
+        orderDAO.closeTimeoutOrder(order.getOrderNumber());
+    }
+}
+```
+
+关单用的还是条件更新，只是多了一个时间条件：
+
+```xml
+<update id="closeTimeoutOrder">
+    update `order` set status = 'TRADE_CLOSED', gmt_modified = now()
+    where order_number = #{orderNumber}
+      and status = 'WAIT_BUYER_PAY'
+      and gmt_created &lt; DATE_SUB(now(), INTERVAL 30 MINUTE)
+</update>
+```
+
+三个设计取舍：
+
+**一、不需要分布式锁。** 双实例同时扫描同一批订单是安全的——两边都执行 UPDATE，只有一条能匹配 `status = 'WAIT_BUYER_PAY'`，另一个影响 0 行。这和取消订单是同一个模式。
+
+**二、时间条件用数据库时钟算。** `DATE_SUB(now(), INTERVAL 30 MINUTE)` 而不是在 Java 里算好后传参：应用服务器和数据库的时钟可能不一致（容器时区尤其容易差 8 小时）。
+
+**三、异常不中断整批。** `try-catch` 放在循环内部而不是外面，一条订单失败不影响其余 9 条。单条也不需要事务——它们是彼此独立的业务。
+
+**验证**：库里 10 条超时订单，一次扫描全部关闭，日志中 10 次 `Updates: 1`，下一分钟扫描结果为 0 条。
+
+> 这个功能和取消订单的区别：取消是用户主动触发、需要区分失败原因（订单不存在 / 状态不对 / 并发冲突），所以要先 select 一次；超时关单是系统行为，不需要给用户解释，直接条件 UPDATE 即可。
+
+### 五、统一异常处理
 
 `@RestControllerAdvice` 把业务异常转成统一的 `Result` 结构：
 

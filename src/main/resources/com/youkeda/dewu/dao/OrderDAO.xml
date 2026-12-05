@@ -57,12 +57,28 @@
         where order_number = #{orderNumber,jdbcType=VARCHAR}
         and status = 'WAIT_BUYER_PAY'
     </update>
+    <update id="closeTimeoutOrders" parameterType="java.lang.String">
+        update `order`
+        set status = 'TRADE_CLOSED',gmt_modified = now()
+        where order_number = #{orderNumber,jdbcType=VARCHAR}
+        and status = 'WAIT_BUYER_PAY'
+        and gmt_created &lt; DATE_SUB(now(),INTERVAL 30 MINUTE)
+    </update>
+
     <update id="markPaid" parameterType="java.lang.String">
         update `order`
         set status = 'TRADE_PAID_SUCCESS',gmt_modified = now()
         where order_number = #{orderNumber,jdbcType=VARCHAR}
         and status = 'WAIT_BUYER_PAY'
     </update>
+
+    <select id="selectTimeoutOrders" resultMap="BaseResultMap">
+        select id, order_number, product_detail_id,total_price, status,user_id,
+        gmt_created, gmt_modified
+        from `order`
+        where status = 'WAIT_BUYER_PAY'
+        and gmt_created &lt; DATE_SUB(now(),INTERVAL 30 MINUTE)
+    </select>
 
     <select id="selectByOrderNumber" parameterType="java.lang.String" resultMap="BaseResultMap">
     select id, user_id, order_number, product_detail_id,  total_price, status,
