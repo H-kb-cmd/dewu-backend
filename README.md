@@ -86,6 +86,41 @@ public void paySuccess(String orderNumber) {
 
 **验证**：10 个并发回调打同一订单，库存从 9 变为 8；日志中 1 条 `Updates: 1`、9 条 `Updates: 0`。
 
+#### 交易关闭回调的状态校验
+
+`TRADE_CLOSED` 分支原本直接调用通用的 `updateOrderStatus`，SQL 是 `where id = ?`，
+没有任何状态条件。于是——**一个已支付成功的订单，收到一条关闭通知，会被直接改成支付失败。**
+
+这个问题在真实业务里会触发：支付宝在**全额退款**后也会把交易置为 `TRADE_CLOSED`。
+代码把"退款"误判成了"支付失败"。
+
+修复方式与取消订单统一：新增专用方法 `markPayFailed`，把前置状态写进 where。
+
+```xml
+<update id="markPayFailed">
+    update `order` set status = 'TRADE_PAID_FAILED', gmt_modified = now()
+    where order_number = #{orderNumber} and status = 'WAIT_BUYER_PAY'
+</update>
+```
+
+同时**删掉了通用的 `updateOrderStatus`** —— 一个能把订单改成任意状态的通用方法，本身就是隐患。
+
+```java
+if ("TRADE_CLOSED".equals(status)) {
+    try {
+        orderService.markPayFailed(orderNum);
+    } catch (OrderStatusException e) {
+        logger.warn("状态不允许标记支付失败，跳过，orderNumber={}", orderNum);
+        return result;   // 仍返回 success，避免支付宝反复重推
+    }
+}
+```
+
+**验证**：`ORD2026110614`、`0615`、`0617` 三个已支付订单发出关闭回调后，状态全部保持 `TRADE_PAID_SUCCESS`，
+日志输出 warn；待付款订单收到同样的回调则正常变为 `TRADE_PAID_FAILED`。
+
+> 注意这里的返回语义：HTTP 返回 `success`，但业务被拒绝。**返回 success 是为了让支付宝停止重推，不代表修改成功。**
+
 ### 三、取消订单：条件更新而非分布式锁
 
 业务规则：只有待付款的订单能取消，取消后变已关闭；重复取消要幂等（用户会重复点按钮）。
