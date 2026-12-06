@@ -25,4 +25,6 @@ public interface OrderDAO {
     List<OrderDO> selectTimeoutOrders();
 
     int closeTimeoutOrders(String orderNumber);
+
+    int markPayFailed(String orderNumber);
 }

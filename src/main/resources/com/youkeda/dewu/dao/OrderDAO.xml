@@ -57,6 +57,7 @@
         where order_number = #{orderNumber,jdbcType=VARCHAR}
         and status = 'WAIT_BUYER_PAY'
     </update>
+
     <update id="closeTimeoutOrders" parameterType="java.lang.String">
         update `order`
         set status = 'TRADE_CLOSED',gmt_modified = now()
@@ -68,6 +69,13 @@
     <update id="markPaid" parameterType="java.lang.String">
         update `order`
         set status = 'TRADE_PAID_SUCCESS',gmt_modified = now()
+        where order_number = #{orderNumber,jdbcType=VARCHAR}
+        and status = 'WAIT_BUYER_PAY'
+    </update>
+
+    <update id="markPayFailed" parameterType="java.lang.String">
+        update `order`
+        set status = 'TRADE_PAID_FAILED', gmt_modified = now()
         where order_number = #{orderNumber,jdbcType=VARCHAR}
         and status = 'WAIT_BUYER_PAY'
     </update>

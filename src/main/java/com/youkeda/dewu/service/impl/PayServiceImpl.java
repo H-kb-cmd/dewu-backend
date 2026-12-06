@@ -23,7 +23,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
-
+import com.youkeda.dewu.exception.OrderStatusException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -123,23 +123,29 @@ public class PayServiceImpl implements PayService {
             }
 
             //交易关闭
-            if ("TRADE_CLOSED".equals(status)) {
-                // 更新订单状态
-                orderService.updateOrderStatus(orderNum, OrderStatus.TRADE_PAID_FAILED);
-
-                //更新支付流水
+            if("TRADE_CLOSED".equals(status)){
+                // ① 先尝试标记"支付失败"：只有当前是"待付款"才会成功
+                //    已支付的订单（比如退款场景）会被拒绝，抛异常
+                try{
+                    orderService.markPayFailed(orderNum);
+                }catch (OrderStatusException e){
+                    logger.warn("状态不允许标记支付失败，跳过，orderNumber={},msg={}",orderNum,e.getMessage());
+                    return result;
+                }
+                // ③ 订单确实改成功后，才更新支付流水为失败
                 PaymentRecordQueryParam queryParam = new PaymentRecordQueryParam();
                 queryParam.setOrderNumber(orderNum);
                 List<PaymentRecord> paymentRecords = paymentRecordService.query(queryParam);
-                if (!CollectionUtils.isEmpty(paymentRecords)) {
+                if(!CollectionUtils.isEmpty(paymentRecords)){
                     PaymentRecord paymentRecord = paymentRecords.get(0);
                     paymentRecord.setPayStatus(PaymentStatus.FAILURE);
-                    //更新支付流水状态
                     paymentRecordService.updateStatus(paymentRecord);
+
                 }
             }
         }
         return result;
+
     }
 
     /**

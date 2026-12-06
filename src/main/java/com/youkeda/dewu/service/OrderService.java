@@ -29,14 +29,7 @@ public interface OrderService {
      */
     Order getByOrderNumber(String orderNumber);
 
-    /**
-     * 更新订单状态
-     *
-     * @param orderNumber 订单号
-     * @param orderStatus 订单状态
-     * @return Order
-     */
-    Order updateOrderStatus(String orderNumber, OrderStatus orderStatus);
+
 
     /**
      * 更新
@@ -49,4 +42,6 @@ public interface OrderService {
     void paySuccess(String orderNumber);
 
     Order cancel(String orderNumber);
+
+    Order markPayFailed(String orderNumber);
 }

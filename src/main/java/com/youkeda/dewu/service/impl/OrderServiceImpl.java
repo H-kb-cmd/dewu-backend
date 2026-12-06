@@ -75,17 +75,7 @@ public class OrderServiceImpl implements OrderService {
         return null;
     }
 
-    @Override
-    public Order updateOrderStatus(String orderNumber, OrderStatus orderStatus) {
-        //更改订单状态
-        OrderDO orderDO = orderDAO.selectByOrderNumber(orderNumber);
-        if (orderDO == null) {
-            return null;
-        }
-        orderDO.setStatus(orderStatus.toString());
-        orderDAO.update(orderDO);
-        return orderDO.convertToModel();
-    }
+
 
     @Override
     public Order updateProductPersonNumber(String orderNumber) {
@@ -163,6 +153,42 @@ public class OrderServiceImpl implements OrderService {
 
 
 
+    }
+
+    @Override
+    public Order markPayFailed(String orderNumber) {
+        // ① 参数校验：空订单号直接拒绝，连库都不查
+        if (StringUtils.isEmpty(orderNumber)) {
+            throw new IllegalArgumentException("订单号不能为空");
+        }
+
+        // ② 查一次：只为了给出准确原因，并发安全不靠它
+        OrderDO orderDO = orderDAO.selectByOrderNumber(orderNumber);
+        if (orderDO == null) {
+            throw new OrderNotFoundException("订单不存在：" + orderNumber);
+        }
+
+        // ③ 已经是支付失败 → 重复回调，幂等返回
+        if (OrderStatus.TRADE_PAID_FAILED.toString().equals(orderDO.getStatus())) {
+            logger.info("订单已是支付失败，重复回调直接返回，orderNumber={}", orderNumber);
+            return orderDO.convertToModel();
+        }
+
+        // ④ ★缺口 A：只允许"待付款 → 支付失败"，其余一律拒绝
+        if (!OrderStatus.WAIT_BUYER_PAY.toString().equals(orderDO.getStatus())) {
+            throw new OrderStatusException("当前状态不允许标记支付失败：" + orderDO.getStatus());
+        }
+
+        // ⑤ ★缺口 B：条件更新，真正的防线在 SQL 的 where 里
+        int rows = orderDAO.markPayFailed(orderNumber);
+        if (rows == 0) {
+            logger.warn("标记支付失败失败，状态已被并发修改，orderNumber={}", orderNumber);
+            throw new OrderStatusException("订单状态已变更，请刷新后重试");
+        }
+
+        // ⑥ 内存里的 DO 还是旧状态，手动同步后再返回
+        orderDO.setStatus(OrderStatus.TRADE_PAID_FAILED.toString());
+        return orderDO.convertToModel();
     }
 
     @Override
